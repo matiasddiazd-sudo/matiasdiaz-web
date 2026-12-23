@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modulación vectorial espacial (SVM) en un VDF</title>
+<meta name="description" content="Animación interactiva de la modulación vectorial espacial (SVM) de un inversor trifásico de dos niveles, con un variador de frecuencia como ejemplo. Cinco secciones: diagrama de flujo explicado bloque por bloque, naturaleza digital con muestras y registros por período, hexágono de vectores con botón de detener, secuencia de siete tramos con patrón A o B, y tensión de salida en dos períodos. Tiene deslizadores para frecuencia, tensión del bus y ángulo. Estilo sobrio en azul petróleo y verde.">
+<style>
+:root{--pet:#00374B;--ver:#8AC246;--cel:#D2E1EB;--gris:#5B6B73;--rojo:#C0392B}
+*{box-sizing:border-box}
+body{margin:0;font-family:Lato,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--pet);background:#F4F8FA;line-height:1.45}
+header{background:var(--pet);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:22px;font-weight:700}
+header p{margin:2px 0 0;color:var(--cel);font-size:14px}
+#barra{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--cel);padding:10px 20px}
+#fila1{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+button{font:inherit;font-size:14px;border:1px solid var(--pet);background:#fff;color:var(--pet);padding:5px 12px;border-radius:6px;cursor:pointer}
+button:hover{background:var(--cel)}
+button.on{background:var(--pet);color:#fff}
+#sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 18px}
+#sliders label{display:block;font-size:13px;color:var(--gris)}
+#sliders label span{display:flex;justify-content:space-between}
+#sliders output{color:var(--pet);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--pet);margin:0}
+#aviso{display:none;margin:8px 0 0;padding:6px 10px;background:#FBE9E7;border-left:4px solid var(--rojo);color:#7A1F14;font-size:14px}
+#fijo{display:none;font-size:13px;background:var(--cel);padding:3px 8px;border-radius:12px}
+main{max-width:1100px;margin:0 auto;padding:16px 14px 40px}
+.esc{background:#fff;border:1px solid var(--cel);border-radius:8px;padding:12px 14px;margin-bottom:16px}
+.esc h2{margin:0 0 2px;font-size:18px}
+.esc h2 b{color:var(--ver)}
+.esc p.cap{margin:0 0 6px;color:var(--gris);font-size:14px}
+svg{width:100%;height:auto;display:block}
+.eh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.acc{display:flex;gap:6px}
+.esc{scroll-margin-top:230px}
+@media(max-width:800px){#barra{position:static}}
+footer{text-align:center;color:var(--gris);font-size:12px;padding:0 0 24px}
+</style>
+</head>
+<body>
+<header>
+<h1>Modulación vectorial espacial (SVM) en un variador de frecuencia</h1>
+<p>Convertidor trifásico de dos niveles, Electrónica de Potencia, DIE USACH</p>
+</header>
+<div id="barra">
+ <div id="fila1">
+  <button id="bPlay">Reproducir</button>
+  <button id="bVDF">Ejemplo VDF</button>
+  <button id="bPEP">Caso de la PEP 2</button>
+  <span id="fijo">Vm fijo en 320 V</span>
+ </div>
+ <div id="sliders">
+  <label><span>Frecuencia de salida fo<output id="o_fo"></output></span><input id="fo" type="range" min="0" max="50" step="0.5"></label>
+  <label><span>Tensión del bus Vdc<output id="o_vdc"></output></span><input id="vdc" type="range" min="300" max="900" step="10"></label>
+  <label><span>Frecuencia de conmutación fsw<output id="o_fsw"></output></span><input id="fsw" type="range" min="1000" max="10000" step="500"></label>
+  <label><span>Ángulo del vector θ<output id="o_th"></output></span><input id="th" type="range" min="0" max="360" step="0.5"></label>
+  <label><span>Velocidad de giro<output id="o_k"></output></span><input id="kk" type="range" min="0.25" max="2" step="0.25"></label>
+ </div>
+ <div id="aviso"></div>
+</div>
+<main>
+ <section class="esc" id="e1"><h2><b>1</b> Flujo del algoritmo</h2><p class="cap">El algoritmo se ejecuta completo una vez en cada período de conmutación. Cada bloque recibe los valores del anterior y termina entregando registros de comparación al temporizador. Al hacer clic en un bloque se detiene el recorrido y se explica ese bloque.</p><svg id="s1" viewBox="0 0 1000 650"></svg></section>
+ <section class="esc" id="e2"><h2><b>2</b> Naturaleza digital</h2><p class="cap">El DSP no maneja funciones continuas. Al inicio de cada período toma una muestra de la referencia, calcula unos pocos números y los carga en el temporizador. Entre una muestra y la siguiente no calcula nada.</p><svg id="s2" viewBox="0 0 1000 604"></svg></section>
+ <section class="esc" id="e3"><div class="eh"><h2><b>3</b> Vectores y sectores</h2><div class="acc"><button id="bPlay3">Detener</button></div></div><p class="cap">La referencia es un vector que gira. Los ocho estados del inversor son vectores fijos. Dentro de cada sector se aproxima con los dos vectores adyacentes y un vector nulo.</p><svg id="s3" viewBox="0 0 1000 480"></svg></section>
+ <section class="esc" id="e4"><div class="eh"><h2><b>4</b> Secuencia dentro del período</h2><div class="acc"><button id="pA" class="on">Patrón A</button><button id="pB">Patrón B</button></div></div><p class="cap">Cada vector se aplica durante el tiempo que le corresponde. La secuencia doble simétrica cambia una sola fase por vez. El patrón A parte y termina en V0, y el B parte y termina en V7.</p><svg id="s4" viewBox="0 0 1000 400"></svg></section>
+ <section class="esc" id="e5"><h2><b>5</b> Tensión de salida en el VDF</h2><p class="cap">El motor responde al promedio de estos pulsos. Se muestran dos períodos de la fundamental. Con V/f constante el flujo se mantiene, y al subir fo el vector gira más rápido y con mayor amplitud.</p><svg id="s5" viewBox="0 0 1000 560"></svg></section>
+</main>
+<footer>Matías Díaz · Departamento de Ingeniería Eléctrica, Universidad de Santiago de Chile</footer>
+<script>
+// Núcleo de cálculo SVM de dos niveles trifásico. Funciones puras, sin DOM.
+// Convención de la clase: Clarke con K = 3/2, |v_alfa_beta| = 1,5·Vm, |Vk| = Vdc.
+(function (root) {
+  const RAD = Math.PI / 180;
+  const VEC = [null, [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 1, 1], [0, 0, 1], [1, 0, 1]];
+
+  function clarke(va, vb, vc) {
+    return { alfa: va - vb / 2 - vc / 2, beta: (Math.sqrt(3) / 2) * (vb - vc) };
+  }
+
+  function sectorYAngulo(alfa, beta) {
+    let ang = Math.atan2(beta, alfa) / RAD;
+    ang = ((ang % 360) + 360) % 360;
+    ang = Math.round(ang * 1e9) / 1e9;
+    if (ang >= 360) ang = 0;
+    const sector = Math.min(6, Math.floor(ang / 60 + 1e-12) + 1);
+    const gamma = Math.min(60, Math.max(0, ang - 60 * (sector - 1)));
+    return { sector, gamma, angulo: ang };
+  }
+
+  function tiempos({ vm, vdc, tsw, gamma }) {
+    const m = Math.sqrt(3) * vm / vdc;
+    let t1 = tsw * m * Math.sin((60 - gamma) * RAD);
+    let t2 = tsw * m * Math.sin(gamma * RAD);
+    let t0 = tsw - t1 - t2;
+    let sobremodula = false;
+    if (t0 < 0) {
+      sobremodula = true;
+      const s = t1 + t2;
+      t1 = t1 * tsw / s;
+      t2 = t2 * tsw / s;
+      t0 = 0;
+    }
+    return { m, t1, t2, t0, sobremodula };
+  }
+
+  // Estados de un brazo [a,b,c] y sus nombres. Siete tramos, una fase cambia por vez.
+  function segmentos(sector, t1, t2, t0, patron) {
+    const k = sector;
+    const iA = k, iB = (k % 6) + 1; // Vk con T1, Vk+1 con T2
+    const A = { nombre: 'V' + iA, estado: VEC[iA], dur: t1 / 2 };
+    const B = { nombre: 'V' + iB, estado: VEC[iB], dur: t2 / 2 };
+    const v0 = { nombre: 'V0', estado: [0, 0, 0] };
+    const v7 = { nombre: 'V7', estado: [1, 1, 1] };
+    if (patron === 'B') {
+      // Parte y termina en V7: el primer vector activo debe tener dos fases en alto.
+      const [p, q] = (k % 2 === 1) ? [B, A] : [A, B];
+      return [
+        { ...v7, dur: t0 / 4 }, { ...p }, { ...q }, { ...v0, dur: t0 / 2 },
+        { ...q }, { ...p }, { ...v7, dur: t0 / 4 },
+      ];
+    }
+    const [p, q] = (k % 2 === 1) ? [A, B] : [B, A];
+    return [
+      { ...v0, dur: t0 / 4 }, { ...p }, { ...q }, { ...v7, dur: t0 / 2 },
+      { ...q }, { ...p }, { ...v0, dur: t0 / 4 },
+    ];
+  }
+
+  function ciclos(seg, tsw) {
+    const d = { a: 0, b: 0, c: 0 };
+    for (const s of seg) {
+      if (s.estado[0]) d.a += s.dur;
+      if (s.estado[1]) d.b += s.dur;
+      if (s.estado[2]) d.c += s.dur;
+    }
+    return { a: d.a / tsw, b: d.b / tsw, c: d.c / tsw };
+  }
+
+  // Contador triangular de 0 a nmax y de vuelta; la fase queda en alto cuando contador > cmp.
+  function cuentas({ t1, t2, t0, tsw, fclk, duty }) {
+    const ntot = Math.round(tsw * fclk);
+    const n1 = Math.round(t1 * fclk);
+    const n2 = Math.round(t2 * fclk);
+    const n0 = ntot - n1 - n2;
+    const nmax = Math.floor(ntot / 2);
+    const r = x => Math.round(nmax * (1 - x));
+    return { ntot, n1, n2, n0, nmax, cmp: { a: r(duty.a), b: r(duty.b), c: r(duty.c) } };
+  }
+
+  function derivar(S) {
+    const vm = S.vmManual != null ? S.vmManual : S.vmN * S.fo / S.fn;
+    const tsw = 1 / S.fsw;
+    const th = S.theta * RAD;
+    const va = vm * Math.cos(th), vb = vm * Math.cos(th - 2 * Math.PI / 3), vc = vm * Math.cos(th + 2 * Math.PI / 3);
+    const cl = clarke(va, vb, vc);
+    const sg = vm > 1e-9 ? sectorYAngulo(cl.alfa, cl.beta) : sectorYAngulo(Math.cos(th), Math.sin(th));
+    const t = tiempos({ vm, vdc: S.vdc, tsw, gamma: sg.gamma });
+    const seg = segmentos(sg.sector, t.t1, t.t2, t.t0, S.patron || 'A');
+    const duty = ciclos(seg, tsw);
+    const n = cuentas({ t1: t.t1, t2: t.t2, t0: t.t0, tsw, fclk: S.fclk, duty });
+    return { vm, tsw, va, vb, vc, cl, sg, t, seg, duty, n, mod: Math.hypot(cl.alfa, cl.beta) };
+  }
+
+  const API = { clarke, sectorYAngulo, tiempos, segmentos, ciclos, cuentas, derivar, VEC };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  else root.SVM = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+'use strict';
+const SVM = window.SVM;
+const RAD = Math.PI / 180;
+const COL = { a: '#C0392B', b: '#3C8237', c: '#1F6FB2', pet: '#00374B', ver: '#8AC246', cel: '#D2E1EB',
+  gris: '#5B6B73', ref: '#D35400', t0: '#9AA7AE' };
+const S = { vdc: 540, fsw: 2000, fo: 50, fn: 50, vmN: 310.27, vmManual: null, theta: 200, fclk: 50e6,
+  play: true, auto: true, k: 1, paso: 0, patron: 'A' };
+let D = null, dirty = true;
+
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 1) => {
+  const f = Math.pow(10, d); let r = Math.round(x * f) / f; if (r === 0) r = 0;
+  return r.toFixed(d).replace('-', '\u2212').replace('.', ',');
+};
+const us = x => fmt(x * 1e6, 2) + ' \u00B5s';
+const T = (x, y, s, o = {}) => (s = String(s).replace(/ {2,}/g, m => '\u00A0'.repeat(m.length)), `<text x="${x}" y="${y}" font-size="${o.s || 13}" fill="${o.f || COL.pet}" text-anchor="${o.a || 'start'}" font-weight="${o.w || 400}">${s}</text>`);
+const L = (x1, y1, x2, y2, c = COL.gris, w = 1, dash = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+const R1 = v => Math.round(v * 10) / 10;
+const PH = ['a', 'b', 'c'];
+
+function flecha(x1, y1, x2, y2, c, w = 2.5) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 9;
+  const p = [[x2, y2], [x2 - h * Math.cos(a - 0.4), y2 - h * Math.sin(a - 0.4)], [x2 - h * Math.cos(a + 0.4), y2 - h * Math.sin(a + 0.4)]];
+  return L(x1, y1, x2 - 5 * Math.cos(a), y2 - 5 * Math.sin(a), c, w) +
+    `<polygon points="${p.map(q => q.join(',')).join(' ')}" fill="${c}"/>`;
+}
+
+/* Escena 1, diagrama de flujo */
+const BLOQUES = [
+  { n: 'Referencia abc',
+    que: ['El control pide la tensión que debe ver el motor, tres senoidales desfasadas 120\u00B0.', 'En el VDF la amplitud Vm sigue a la frecuencia fo, con V/f constante.'],
+    entra: 'Entra: Vm y el ángulo \u03B8, que avanza con la frecuencia de salida.', sale: 'Sale: va, vb y vc en el instante de la muestra.',
+    eq: ['va = Vm\u00B7cos \u03B8     vb = Vm\u00B7cos(\u03B8 \u2212 120\u00B0)', 'vc = Vm\u00B7cos(\u03B8 + 120\u00B0)'] },
+  { n: 'Clarke',
+    que: ['Reúne las tres tensiones en un solo vector sobre el plano \u03B1\u03B2.', 'Desde aquí la referencia es un vector que gira, de amplitud 1,5\u00B7Vm.'],
+    entra: 'Entra: va, vb y vc.', sale: 'Sale: las componentes \u03B1 y \u03B2 del vector de referencia.',
+    eq: ['\u03B1 = va \u2212 vb/2 \u2212 vc/2     \u03B2 = (\u221A3/2)\u00B7(vb \u2212 vc)'] },
+  { n: 'Sector y \u03B3',
+    que: ['Mide el ángulo del vector y ubica el sector, de 60\u00B0 cada uno, en que cae.', '\u03B3 es el ángulo dentro del sector, de 0\u00B0 a 60\u00B0, y fija el reparto entre los dos vectores.'],
+    entra: 'Entra: \u03B1 y \u03B2.', sale: 'Sale: el número de sector y el ángulo \u03B3.',
+    eq: ['\u03B8 = atan2(\u03B2, \u03B1)     sector = \u230A\u03B8/60\u00B0\u230B + 1', '\u03B3 = \u03B8 \u2212 60\u00B0\u00B7(sector \u2212 1)'] },
+  { n: 'Tiempos',
+    que: ['Calcula cuánto tiempo aplicar cada vector vecino dentro del período Tsw, de modo', 'que el promedio sea la referencia. T0 es lo que sobra y se reparte en los vectores nulos.'],
+    entra: 'Entra: sector, \u03B3, Vm, Vdc y Tsw.', sale: 'Sale: m, T1, T2 y T0, con T1 + T2 + T0 = Tsw.',
+    eq: ['m = \u221A3\u00B7Vm/Vdc     T1 = Tsw\u00B7m\u00B7sen(60\u00B0 \u2212 \u03B3)', 'T2 = Tsw\u00B7m\u00B7sen \u03B3     T0 = Tsw \u2212 T1 \u2212 T2'] },
+  { n: 'Cuentas',
+    que: ['El temporizador del DSP trabaja con números enteros de pulsos de reloj.', 'Cada tiempo se convierte en cuentas multiplicando por la frecuencia del reloj.'],
+    entra: 'Entra: T1, T2, T0 y la frecuencia del reloj fclk.', sale: 'Sale: n1, n2, n0 y el valor máximo del contador nmax.',
+    eq: ['n = T\u00B7fclk     nmax = ntot/2'] },
+  { n: 'Comparadores',
+    que: ['Un contador sube hasta nmax y baja otra vez en cada período.', 'Cada fase pasa a alto cuando el contador supera su registro de comparación CMP.'],
+    entra: 'Entra: los registros CMPa, CMPb y CMPc.', sale: 'Sale: una señal lógica por fase, Sa, Sb y Sc.',
+    eq: ['CMPx = nmax\u00B7(1 \u2212 dx)     Sx = 1 si contador > CMPx'] },
+  { n: 'Compuertas',
+    que: ['Cada pierna del inversor recibe la señal de su fase y su complemento,', 'con tiempo muerto entre ambos para evitar un cortocircuito del brazo.'],
+    entra: 'Entra: Sa, Sb y Sc.', sale: 'Sale: la secuencia de 7 tramos que se repite en cada período.',
+    eq: ['Pierna superior = Sx     Pierna inferior = complemento de Sx'] },
+];
+
+function s1(D) {
+  const n = D.n, t = D.t;
+  const vals = [
+    [`Vm = ${fmt(D.vm)} V`, `\u03B8 = ${fmt(S.theta)}\u00B0`, `va = ${fmt(D.va)} V`],
+    [`\u03B1 = ${fmt(D.cl.alfa)} V`, `\u03B2 = ${fmt(D.cl.beta)} V`, `|v| = ${fmt(D.mod)} V`],
+    [`sector ${D.sg.sector}`, `\u03B3 = ${fmt(D.sg.gamma)}\u00B0`],
+    [`m = ${fmt(t.m, 3)}`, `T1 = ${us(t.t1)}`, `T2 = ${us(t.t2)}`, `T0 = ${us(t.t0)}`],
+    [`n1 = ${n.n1}`, `n2 = ${n.n2}`, `n0 = ${n.n0}`, `nmax = ${n.nmax}`],
+    [`CMPa = ${n.cmp.a}`, `CMPb = ${n.cmp.b}`, `CMPc = ${n.cmp.c}`],
+    [D.seg.slice(0, 4).map(s => s.nombre).join(' '), `patrón ${S.patron}`, '7 tramos'],
+  ];
+  const act = S.paso % 7, bw = 212, bh = 150;
+  const bx = i => 4 + (i % 4) * 250, by = i => i < 4 ? 40 : 235;
+  let o = `<g data-auto="1" style="cursor:pointer"><rect x="740" y="4" width="256" height="28" rx="14" fill="${S.auto ? COL.cel : '#fff'}" stroke="${COL.pet}"/>${T(868, 24, S.auto ? 'Recorrido automático' : 'Reanudar recorrido', { a: 'middle', s: 16 })}</g>`;
+  o += T(4, 24, 'Un recorrido completo por período de conmutación', { s: 17, f: COL.gris });
+  BLOQUES.forEach((b, i) => {
+    const on = i === act, x = bx(i), y = by(i);
+    o += `<g data-b="${i}" style="cursor:pointer"><rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="10" fill="${on ? COL.pet : COL.cel}" stroke="${COL.pet}" stroke-width="${on ? 3 : 1}"/>`;
+    o += T(x + 14, y + 32, (i + 1) + '  ' + b.n, { s: 20, w: 700, f: on ? '#fff' : COL.pet });
+    vals[i].forEach((v, j) => { o += T(x + 14, y + 62 + j * 25, v, { s: 18, f: on ? '#fff' : COL.pet }); });
+    o += '</g>';
+    if (i % 4 < 3 && i !== 3 && i !== 6) o += flecha(x + bw + 2, y + 75, x + 248, y + 75, COL.pet, 2.5);
+  });
+  o += `<path d="M ${bx(3) + 106} 190 V 212 H ${bx(0) + 106} V 230" fill="none" stroke="${COL.pet}" stroke-width="2.5"/>`;
+  o += `<polygon points="${bx(0) + 106},235 ${bx(0) + 98},224 ${bx(0) + 114},224" fill="${COL.pet}"/>`;
+  o += `<rect x="${bx(3)}" y="235" width="${bw}" height="${bh}" rx="10" fill="#fff" stroke="${COL.gris}" stroke-dasharray="6 4"/>`;
+  ['Todo el ciclo se', 'repite en cada', 'período de', 'conmutación', `Tsw = ${fmt(D.tsw * 1e6, 1)} \u00B5s`].forEach((l, j) => {
+    o += T(bx(3) + 14, 270 + j * 26, l, { s: 18, f: COL.gris, w: j === 4 ? 700 : 400 });
+  });
+  // panel explicativo
+  const b = BLOQUES[act];
+  o += `<rect x="4" y="405" width="992" height="238" rx="10" fill="#fff" stroke="${COL.pet}" stroke-width="2"/>`;
+  o += T(24, 440, `Bloque ${act + 1}, ${b.n}`, { s: 23, w: 700 });
+  b.que.forEach((l, j) => { o += T(24, 476 + j * 28, l, { s: 19 }); });
+  o += T(24, 546, b.entra, { s: 18, f: COL.gris }) + T(24, 572, b.sale, { s: 18, f: COL.gris });
+  const y0 = b.eq.length === 1 ? 618 : 602;
+  b.eq.forEach((l, j) => { o += T(500, y0 + j * 28, l, { a: 'middle', s: 22, w: 700 }); });
+  return o;
+}
+
+/* Escena 2, naturaleza digital */
+function s2(D) {
+  const Ts = D.tsw, N = 8, x0 = 80, x1 = 900;
+  const X = t => x0 + (x1 - x0) * t / (N * Ts);
+  const va = t => D.vm * Math.cos((S.theta + 360 * S.fo * t) * RAD);
+  const per = [0, 1, 2, 3].map(k => SVM.derivar({ ...S, theta: S.theta + 360 * S.fo * k * Ts }));
+  let vlo = Infinity, vhi = -Infinity;
+  for (let i = 0; i <= 200; i++) { const v = va(N * Ts * i / 200); vlo = Math.min(vlo, v); vhi = Math.max(vhi, v); }
+  const mid = (vlo + vhi) / 2, half = Math.max((vhi - vlo) / 2 * 1.5, 8);
+  const Y = v => 125 - (v - mid) * 62 / half;
+  let o = T(x0, 26, 'La referencia continua y lo que ve el DSP', { s: 19, w: 700 });
+  for (let k = 0; k <= N; k++) o += L(R1(X(k * Ts)), 44, R1(X(k * Ts)), 214, COL.cel, 1, '3 3');
+  let cont = '', esc = '';
+  for (let i = 0; i <= 300; i++) { const t = N * Ts * i / 300; cont += (i ? 'L' : 'M') + R1(X(t)) + ' ' + R1(Y(va(t))); }
+  for (let k = 0; k < N; k++) { const v = va(k * Ts); esc += (k ? 'L' : 'M') + R1(X(k * Ts)) + ' ' + R1(Y(v)) + 'L' + R1(X((k + 1) * Ts)) + ' ' + R1(Y(v)); }
+  o += `<path d="${cont}" fill="none" stroke="${COL.t0}" stroke-width="1.8"/>`;
+  o += `<path d="${esc}" fill="none" stroke="${COL.a}" stroke-width="2.6"/>`;
+  for (let k = 0; k < N; k++) {
+    const v = va(k * Ts);
+    o += `<circle cx="${R1(X(k * Ts))}" cy="${R1(Y(v))}" r="4.5" fill="${COL.a}"/>`;
+    o += T(R1(X((k + 0.5) * Ts)), 210, 'k = ' + k, { a: 'middle', s: 15, f: COL.gris });
+  }
+  o += T(x1 + 10, 80, 'continua', { s: 16, f: COL.t0, w: 700 }) + T(x1 + 10, 104, 'muestras', { s: 16, f: COL.a, w: 700 });
+  o += T(x0 - 8, 52, fmt(mid + half, 0) + ' V', { a: 'end', s: 14, f: COL.gris }) + T(x0 - 8, 204, fmt(mid - half, 0) + ' V', { a: 'end', s: 14, f: COL.gris });
+  o += T(x0, 236, 'va[k] es un solo número por período. Escala vertical ampliada.', { s: 15, f: COL.gris });
+  // qué hace el DSP en cada período
+  const c0 = 170, cw = 180;
+  o += T(x0, 272, 'Qué hace el DSP y qué hace el temporizador en cada período', { s: 19, w: 700 });
+  o += T(c0 - 10, 308, 'DSP', { a: 'end', s: 16, w: 700, f: COL.ref }) + T(c0 - 10, 346, 'Temporizador', { a: 'end', s: 16, w: 700, f: COL.c });
+  for (let k = 0; k < 4; k++) {
+    const xa = c0 + k * cw;
+    o += `<rect x="${xa}" y="288" width="${cw - 6}" height="28" rx="4" fill="#fff" stroke="${COL.cel}"/>`;
+    o += `<rect x="${xa}" y="288" width="92" height="28" rx="4" fill="${COL.ref}"/>` + T(xa + 46, 308, 'calcula ' + k, { a: 'middle', s: 15, f: '#fff', w: 700 });
+    o += `<rect x="${xa}" y="326" width="${cw - 6}" height="28" rx="4" fill="${COL.c}"/>` + T(xa + (cw - 6) / 2, 346, k === 0 ? 'aplica la anterior' : 'aplica ' + (k - 1), { a: 'middle', s: 15, f: '#fff', w: 700 });
+  }
+  // tabla de números
+  const ty = 392;
+  o += T(x0, ty, 'Los números que calcula en cada período', { s: 19, w: 700 });
+  const cols = [['k', 105], ['\u03B8', 185], ['sector', 275], ['T1 (\u00B5s)', 380], ['T2 (\u00B5s)', 490], ['T0 (\u00B5s)', 600], ['CMPa', 710], ['CMPb', 800], ['CMPc', 890]];
+  cols.forEach(c => { o += T(c[1], ty + 32, c[0], { a: 'middle', s: 16, w: 700, f: COL.gris }); });
+  o += L(x0, ty + 42, 940, ty + 42, COL.pet, 1.5);
+  per.forEach((d, k) => {
+    const y = ty + 66 + k * 30;
+    const row = [k, fmt(S.theta + 360 * S.fo * k * Ts, 1) + '\u00B0', d.sg.sector, fmt(d.t.t1 * 1e6, 2), fmt(d.t.t2 * 1e6, 2), fmt(d.t.t0 * 1e6, 2), d.n.cmp.a, d.n.cmp.b, d.n.cmp.c];
+    row.forEach((v, j) => { o += T(cols[j][1], y, v, { a: 'middle', s: 17 }); });
+  });
+  o += L(x0, ty + 66 + 3 * 30 + 14, 940, ty + 66 + 3 * 30 + 14, COL.pet, 1.5);
+  o += T(500, 592, 'Los registros CMP son lo único que recibe el temporizador. El resto del período lo resuelve el hardware.', { a: 'middle', s: 15, f: COL.gris });
+  return o;
+}
+
+/* Escena 3, hexágono de vectores */
+function s3(D) {
+  const cx = 320, cy = 240, s = 200 / S.vdc, t = D.t;
+  const P = (r, ang) => [cx + r * Math.cos(ang * RAD), cy - r * Math.sin(ang * RAD)];
+  const pt = (r, ang) => P(r, ang).map(R1).join(',');
+  const k = D.sg.sector, k2 = (k % 6) + 1, R = S.vdc * s;
+  let o = '';
+  o += `<polygon points="${cx},${cy} ${pt(R, 60 * (k - 1))} ${pt(R, 60 * k)}" fill="${COL.ver}" opacity="0.28"/>`;
+  o += `<polygon points="${[0, 1, 2, 3, 4, 5].map(i => pt(R, 60 * i)).join(' ')}" fill="none" stroke="${COL.gris}" stroke-width="1.5"/>`;
+  o += `<circle cx="${cx}" cy="${cy}" r="${R1(R * Math.sqrt(3) / 2)}" fill="none" stroke="${COL.gris}" stroke-width="1" stroke-dasharray="5 4"/>`;
+  o += `<circle cx="${cx}" cy="${cy}" r="${R1(D.mod * s)}" fill="none" stroke="${COL.ref}" stroke-width="1" opacity="0.35"/>`;
+  for (let i = 1; i <= 6; i++) {
+    const e = SVM.VEC[i], ang = 60 * (i - 1), [ex, ey] = P(R, ang), [lx, ly] = P(R + 30, ang);
+    o += L(cx, cy, ex, ey, COL.gris, 1);
+    o += `<circle cx="${R1(ex)}" cy="${R1(ey)}" r="4.5" fill="${COL.pet}"/>`;
+    o += T(R1(lx), R1(ly + 2), `V${i}`, { a: 'middle', s: 19, w: 700 });
+    o += T(R1(lx), R1(ly + 21), `(${e.join('')})`, { a: 'middle', s: 14, f: COL.gris });
+  }
+  o += `<circle cx="${cx}" cy="${cy}" r="5" fill="${COL.t0}"/>` + T(cx + 8, cy - 8, 'V0 V7', { s: 14, f: COL.gris });
+  const d1 = t.t1 / D.tsw, d2 = t.t2 / D.tsw;
+  const a1 = 60 * (k - 1), a2 = 60 * k;
+  const [p1x, p1y] = P(d1 * R, a1), [p2x, p2y] = P(d2 * R, a2);
+  const tipx = p1x + (p2x - cx), tipy = p1y + (p2y - cy);
+  o += L(p2x, p2y, tipx, tipy, COL.gris, 1, '4 3') + L(p1x, p1y, tipx, tipy, COL.gris, 1, '4 3');
+  if (d1 > 0.002) o += flecha(cx, cy, p1x, p1y, COL.b, 3);
+  if (d2 > 0.002) o += flecha(p1x, p1y, tipx, tipy, COL.c, 3);
+  const [rx, ry] = P(D.mod * s, D.sg.angulo);
+  if (D.mod > 0.5) o += flecha(cx, cy, rx, ry, COL.ref, 3.5);
+  o += T(R1(rx + 8), R1(ry - 8), 'v*', { s: 20, w: 700, f: COL.ref });
+  const px = 630;
+  o += T(px, 36, 'Estado del cálculo', { s: 21, w: 700 });
+  const fil = [
+    [`|v*| = ${fmt(D.mod)} V`, COL.ref, 700], [`\u03B8 = ${fmt(D.sg.angulo)}\u00B0`, COL.pet, 400],
+    [`sector ${k}, entre V${k} y V${k2}`, COL.pet, 400], [`\u03B3 = ${fmt(D.sg.gamma)}\u00B0 desde V${k}`, COL.pet, 400],
+    [`m = ${fmt(t.m, 3)}`, COL.pet, 700],
+    [`d1 = T1/Tsw = ${fmt(d1, 3)}  (V${k})`, COL.b, 700], [`d2 = T2/Tsw = ${fmt(d2, 3)}  (V${k2})`, COL.c, 700],
+    [`d0 = T0/Tsw = ${fmt(t.t0 / D.tsw, 3)}  (V0, V7)`, COL.gris, 700],
+  ];
+  fil.forEach((f, i) => { o += T(px, 74 + i * 34, f[0], { s: 20, f: f[1], w: f[2] }); });
+  o += T(px, 368, 'v* = d1\u00B7V' + k + ' + d2\u00B7V' + k2 + ' + d0\u00B7V0', { s: 21, w: 700 });
+  o += T(px, 404, 'El círculo punteado es el límite lineal, m = 1.', { s: 15, f: COL.gris });
+  o += T(px, 425, 'Su radio es (\u221A3/2)\u00B7Vdc en el plano \u03B1\u03B2, o sea', { s: 15, f: COL.gris });
+  o += T(px, 446, 'Vdc/\u221A3 de amplitud de tensión de fase.', { s: 15, f: COL.gris });
+  o += `<rect x="${px}" y="460" width="14" height="14" fill="${COL.ver}" opacity="0.4"/>` + T(px + 22, 473, 'sector activo', { s: 15, f: COL.gris });
+  return o;
+}
+
+/* Escena 4, secuencia dentro del período */
+function s4(D) {
+  const x0 = 80, W = 800, seg = D.seg, Ts = D.tsw;
+  const ini = S.patron === 'B' ? 'V7 (111)' : 'V0 (000)';
+  let o = T(x0, 24, `Patrón ${S.patron}, parte y termina en ${ini}. Período Tsw = ${fmt(Ts * 1e6, 1)} \u00B5s, sector ${D.sg.sector}`, { s: 17, w: 700 });
+  let acc = 0; const xs = [];
+  seg.forEach(sg => { xs.push([x0 + W * acc / Ts, x0 + W * (acc + sg.dur) / Ts]); acc += sg.dur; });
+  const tipo = (s, i) => (s.nombre === 'V0' || s.nombre === 'V7') ? 't0' : ((i === 1 || i === 5) === ((D.sg.sector % 2 === 1) === (S.patron !== 'B')) ? 't1' : 't2');
+  const colT = { t0: COL.t0, t1: COL.b, t2: COL.c };
+  seg.forEach((sg, i) => {
+    const [a, b] = xs[i];
+    o += `<rect x="${R1(a)}" y="40" width="${R1(b - a)}" height="212" fill="${colT[tipo(sg, i)]}" opacity="0.10"/>`;
+    o += L(R1(a), 40, R1(a), 252, COL.cel, 1, '3 3');
+    if (b - a > 26) o += T(R1((a + b) / 2), 60, sg.nombre, { a: 'middle', s: 16, w: 700, f: colT[tipo(sg, i)] === COL.t0 ? COL.gris : colT[tipo(sg, i)] });
+  });
+  o += L(R1(xs[6][1]), 40, R1(xs[6][1]), 252, COL.cel, 1, '3 3');
+  PH.forEach((p, r) => {
+    const y0 = 120 + r * 58, yH = y0 - 36; let path = '';
+    seg.forEach((sg, i) => { const y = sg.estado[r] ? yH : y0, [a, b] = xs[i]; path += (i ? 'L' : 'M') + R1(a) + ' ' + y + 'L' + R1(b) + ' ' + y; });
+    o += `<path d="${path}" fill="none" stroke="${COL[p]}" stroke-width="3"/>`;
+    o += T(50, y0 - 12, 'S' + p, { a: 'middle', s: 17, w: 700, f: COL[p] });
+    o += T(R1(x0 + W + 6), y0 - 12, `d${p} = ${fmt(D.duty[p] * 100, 1)} %`, { s: 14, f: COL[p], w: 700 });
+  });
+  o += L(x0, 264, x0 + W, 264, COL.cel, 1);
+  seg.forEach((sg, i) => {
+    const [a, b] = xs[i], tp = tipo(sg, i), m = (a + b) / 2;
+    o += `<rect x="${R1(a)}" y="270" width="${R1(Math.max(b - a, 0.5))}" height="22" fill="${colT[tp]}" opacity="0.85"/>`;
+    if (b - a > 54) o += T(R1(m), 286, fmt(sg.dur * 1e6, 2), { a: 'middle', s: 12, f: '#fff', w: 700 });
+  });
+  o += T(x0 + W, 310, 'cada tramo en \u00B5s', { a: 'end', s: 12, f: COL.gris });
+  const t = D.t, y = 340;
+  o += `<rect x="${x0}" y="${y - 14}" width="14" height="14" fill="${COL.b}"/>` + T(x0 + 22, y - 2, `T1 = ${us(t.t1)}   repartido en dos mitades`, { s: 15 });
+  o += `<rect x="${x0 + 360}" y="${y - 14}" width="14" height="14" fill="${COL.c}"/>` + T(x0 + 382, y - 2, `T2 = ${us(t.t2)}   repartido en dos mitades`, { s: 15 });
+  o += `<rect x="${x0}" y="${y + 12}" width="14" height="14" fill="${COL.t0}"/>` + T(x0 + 22, y + 24, `T0 = ${us(t.t0)}   un cuarto en cada extremo y la mitad al centro`, { s: 15 });
+  o += T(x0 + 560, y + 24, `T1 + T2 + T0 = ${us(t.t1 + t.t2 + t.t0)}`, { s: 15, w: 700 });
+  o += T(500, 392, 'Cada transición cambia una sola fase, y la secuencia es simétrica respecto del centro del período.', { a: 'middle', s: 13, f: COL.gris });
+  return o;
+}
+
+/* Escena 5, tensión de salida en el VDF */
+function s5(D) {
+  const x0 = 60, x1 = 960, Ts = D.tsw;
+  const Wt = S.fo > 0 ? 2 / S.fo : 120 / S.fsw, K = Math.min(800, Math.max(1, Math.round(Wt / Ts)));
+  const W = K * Ts, X = t => x0 + (x1 - x0) * t / W;
+  const per = [];
+  for (let k = 0; k < K; k++) per.push(SVM.derivar({ ...S, theta: S.theta + 360 * S.fo * k * Ts }));
+  const trazo = (fn, yc, sc) => {
+    let p = '', first = true;
+    per.forEach((d, k) => {
+      let t = k * Ts;
+      d.seg.forEach(sg => {
+        const y = R1(yc - sc * fn(sg.estado)); const xa = R1(X(t)), xb = R1(X(t + sg.dur));
+        p += (first ? 'M' : 'L') + xa + ' ' + y + 'L' + xb + ' ' + y; first = false; t += sg.dur;
+      });
+    });
+    return p;
+  };
+  const fund = (amp, ph, yc, sc) => {
+    let p = '';
+    for (let i = 0; i <= 400; i++) { const t = W * i / 400; p += (i ? 'L' : 'M') + R1(X(t)) + ' ' + R1(yc - sc * amp * Math.cos((S.theta + ph + 360 * S.fo * t) * RAD)); }
+    return p;
+  };
+  let o = `<defs><clipPath id="cA"><rect x="${x0}" y="35" width="${x1 - x0}" height="150"/></clipPath><clipPath id="cB"><rect x="${x0}" y="225" width="${x1 - x0}" height="150"/></clipPath></defs>`;
+  const yA = 110, yB = 300, sA = 75 / (2 / 3 * S.vdc), sB = 75 / S.vdc;
+  o += T(x0, 18, 'Tensión de fase van (respecto del neutro de la carga)', { s: 14, w: 700 });
+  o += L(x0, yA, x1, yA, COL.cel) + L(x0, yA - 75, x0, yA + 75, COL.cel);
+  o += `<path d="${trazo(e => S.vdc * (2 * e[0] - e[1] - e[2]) / 3, yA, sA)}" fill="none" stroke="${COL.pet}" stroke-width="1"/>`;
+  o += `<path clip-path="url(#cA)" d="${fund(D.vm, 0, yA, sA)}" fill="none" stroke="${COL.ref}" stroke-width="2.6"/>`;
+  o += T(x1, 18, D.t.m > 1 ? 'fundamental pedida, no alcanzable con este Vdc' : 'fundamental pedida', { a: 'end', s: 13, f: COL.ref, w: 700 });
+  o += T(x0, 208, 'Tensión entre líneas vab', { s: 14, w: 700 });
+  o += L(x0, yB, x1, yB, COL.cel) + L(x0, yB - 75, x0, yB + 75, COL.cel);
+  o += `<path d="${trazo(e => S.vdc * (e[0] - e[1]), yB, sB)}" fill="none" stroke="${COL.pet}" stroke-width="1"/>`;
+  o += `<path clip-path="url(#cB)" d="${fund(Math.sqrt(3) * D.vm, 30, yB, sB)}" fill="none" stroke="${COL.ref}" stroke-width="2.6"/>`;
+  o += T(x0 - 6, yA - 75, fmt(2 / 3 * S.vdc, 0), { a: 'end', s: 10, f: COL.gris }) + T(x0 - 6, yB - 75, fmt(S.vdc, 0), { a: 'end', s: 10, f: COL.gris });
+  const nper = S.fo > 0 ? W * S.fo : 0;
+  o += T(x1, 396, S.fo > 0 ? `${fmt(nper, 1)} períodos de la fundamental, ${fmt(W * 1000, 1)} ms, ${K} períodos de conmutación` : `${K} períodos de conmutación`, { a: 'end', s: 12, f: COL.gris });
+  const gx = 70, gy = 540, gw = 260, gh = 110;
+  o += T(x0, 414, 'V/f constante', { s: 14, w: 700 });
+  o += L(gx, gy, gx + gw, gy) + L(gx, gy, gx, gy - gh);
+  o += L(gx, gy, gx + gw, gy - gh * 1, COL.pet, 2.5);
+  const fx = gx + gw * S.fo / S.fn, fy = gy - gh * Math.min(1.12, D.vm / S.vmN);
+  o += `<circle cx="${R1(fx)}" cy="${R1(fy)}" r="6" fill="${COL.ref}"/>`;
+  o += T(gx + gw, gy + 16, 'fo (Hz)', { a: 'end', s: 11, f: COL.gris }) + T(gx - 6, gy - gh, 'Vm', { a: 'end', s: 11, f: COL.gris });
+  const vl = D.vm * Math.sqrt(3) / Math.sqrt(2);
+  const fil = [`fo = ${fmt(S.fo)} Hz`, `Vm = ${fmt(D.vm)} V   (${fmt(vl, 0)} V entre líneas rms)`, `m = ${fmt(D.t.m, 3)}`,
+    `Vm/fo = ${fmt(S.vmN / S.fn, 2)} V/Hz`, `Velocidad síncrona, 4 polos: ${fmt(30 * S.fo, 0)} rpm`];
+  fil.forEach((f, i) => { o += T(400, 436 + i * 26, f, { s: 15, w: i < 3 ? 700 : 400, f: i < 3 ? COL.pet : COL.gris }); });
+  return o;
+}
+
+/* Interfaz */
+const ESC = [s1, s2, s3, s4, s5];
+function render() {
+  D = SVM.derivar(S);
+  const av = $('aviso');
+  if (D.t.sobremodula) { av.style.display = 'block'; av.textContent = `Con m = ${fmt(D.t.m, 3)} y este ángulo la referencia sale del límite lineal. T1 y T2 se recortan y T0 queda en cero, así que la tensión de salida ya no sigue a la referencia.`; }
+  else av.style.display = 'none';
+  ESC.forEach((f, i) => { $('s' + (i + 1)).innerHTML = f(D); });
+  $('fijo').style.display = S.vmManual != null ? 'inline' : 'none';
+  $('fijo').textContent = `Vm fijo en ${fmt(S.vmManual || 0, 0)} V`;
+  $('fo').value = S.fo; $('vdc').value = S.vdc; $('fsw').value = S.fsw; $('th').value = S.theta; $('kk').value = S.k;
+  $('o_fo').textContent = fmt(S.fo) + ' Hz'; $('o_vdc').textContent = fmt(S.vdc, 0) + ' V';
+  $('o_fsw').textContent = fmt(S.fsw / 1000, 1) + ' kHz'; $('o_th').textContent = fmt(S.theta) + '\u00B0'; $('o_k').textContent = '\u00D7' + fmt(S.k, 2);
+  const tx = S.play ? 'Detener' : 'Reproducir';
+  $('bPlay').textContent = tx; $('bPlay3').textContent = tx;
+  $('bPlay').className = S.play ? 'on' : ''; $('bPlay3').className = S.play ? 'on' : '';
+  $('pA').className = S.patron === 'A' ? 'on' : ''; $('pB').className = S.patron === 'B' ? 'on' : '';
+}
+const touch = () => { dirty = true; };
+function bind() {
+  $('fo').oninput = e => { S.fo = +e.target.value; S.vmManual = null; touch(); };
+  $('vdc').oninput = e => { S.vdc = +e.target.value; touch(); };
+  $('fsw').oninput = e => { S.fsw = +e.target.value; touch(); };
+  $('th').oninput = e => { S.theta = +e.target.value; touch(); };
+  $('kk').oninput = e => { S.k = +e.target.value; touch(); };
+  const alt = () => { S.play = !S.play; touch(); };
+  $('bPlay').onclick = alt; $('bPlay3').onclick = alt;
+  $('pA').onclick = () => { S.patron = 'A'; touch(); };
+  $('pB').onclick = () => { S.patron = 'B'; touch(); };
+  $('s1').onclick = e => {
+    if (e.target.closest('[data-auto]')) { S.auto = !S.auto; touch(); return; }
+    const g = e.target.closest('[data-b]'); if (g) { S.paso = +g.dataset.b; S.auto = false; touch(); }
+  };
+  $('bVDF').onclick = () => { Object.assign(S, { vdc: 540, fsw: 2000, fo: 50, vmManual: null, theta: 200, play: false }); touch(); };
+  $('bPEP').onclick = () => { Object.assign(S, { vdc: 750, fsw: 10000, fo: 50, vmManual: 320, theta: 200, play: false }); touch(); };
+}
+let last = 0;
+function frame(ts) {
+  const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+  if (S.play) { S.theta = (S.theta + 360 * S.fo * dt * 0.02 * S.k) % 360; dirty = true; }
+  if (dirty) { dirty = false; render(); }
+  requestAnimationFrame(frame);
+}
+bind();
+setInterval(() => { if (!S.auto) return; S.paso = (S.paso + 1) % 7; touch(); }, 2500);
+window.__S = S; window.__render = () => { dirty = false; render(); };
+requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>
