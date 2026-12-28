@@ -63,13 +63,14 @@
     border: 1px solid var(--borde); transform: translateY(-50%); }
   #guias { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1; }
   svg text { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.volver{font-size:13px;font-weight:600;color:var(--texto-sec);text-decoration:none;border:1px solid var(--borde);border-radius:8px;padding:6px 10px;white-space:nowrap}.volver:hover,.volver:focus-visible{color:var(--texto);border-color:var(--parte-claro)}
 </style>
 </head>
 <body>
 <div id="escena"></div>
 <svg id="guias" width="100%" height="100%"></svg>
 
-<header id="barra-sup" class="panel">
+<header id="barra-sup" class="panel"><a class="volver" href="../docencia.html#recursos" aria-label="Volver a Docencia">← Docencia</a>
   <h1>Simulación térmica</h1>
   <select id="caso" aria-label="Caso"></select>
     <select id="colores" aria-label="Color">

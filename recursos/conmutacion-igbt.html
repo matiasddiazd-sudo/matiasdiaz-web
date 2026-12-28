@@ -59,12 +59,13 @@
   .rotulo { position: fixed; font-size: 14px; font-weight: 600; color: var(--texto); white-space: nowrap; z-index: 2;
     pointer-events: none; background: rgba(23, 27, 32, 0.78); padding: 2px 8px; border-radius: 4px;
     border: 1px solid var(--borde); transform: translate(-50%, -50%); }
+.volver{font-size:13px;font-weight:600;color:var(--texto-sec);text-decoration:none;border:1px solid var(--borde);border-radius:8px;padding:6px 10px;white-space:nowrap}.volver:hover,.volver:focus-visible{color:var(--texto);border-color:var(--parte-claro)}
 </style>
 </head>
 <body>
 <div id="escena"></div>
 
-<header id="barra-sup" class="panel">
+<header id="barra-sup" class="panel"><a class="volver" href="../docencia.html#recursos" aria-label="Volver a Docencia">← Docencia</a>
   <h1>Conmutación del IGBT</h1>
   <select id="vista" aria-label="Vista">
     <option value="ciclo">Ventana de 1 ms</option>

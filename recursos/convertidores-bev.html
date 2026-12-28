@@ -111,10 +111,11 @@
   @media (max-width: 900px) { html, body { height: auto; overflow: hidden auto; } #sup, #guia, #config, #tarjeta, #inf { position: static; width: auto; max-height: none !important; } #sup { height: auto; flex-wrap: wrap; padding: 10px 12px; } #sup .util { margin: 0; flex-wrap: wrap; } #guia, #tarjeta, #inf { margin: 10px; }
     #lienzo { position: relative; } #escena, #esquema { position: relative; top: 0 !important; left: 0 !important; } .rotulo3d { position: absolute; font-size: 11px; } .rotulo3d i { font-size: 10px; } #pista { display: none; } #leyenda, #toca { position: static; margin: 10px; } #leyenda { flex-wrap: wrap; } #lienzo { overflow: hidden; } .dosc { grid-template-columns: 1fr; } #vel { position: static; margin: 10px; flex-wrap: wrap; } #graficos { flex-direction: column; } #accion { position: sticky; bottom: 0; } #aviso { flex-wrap: wrap; } #aviso p { flex-basis: 100%; } .flotante { left: 12px; top: 12px; max-height: calc(100vh - 24px); max-width: calc(100vw - 24px); } }
   @media (prefers-reduced-motion: reduce) { .principal.llama { animation: none; } #foco { transition: none; } }
+.volver{font-size:13px;font-weight:600;color:var(--texto-sec);text-decoration:none;border:1px solid var(--linea);border-radius:8px;padding:6px 10px;white-space:nowrap;flex:none}.volver:hover,.volver:focus-visible{color:#fff;border-color:var(--texto-sec)}@media (max-width:1340px) and (min-width:901px){.volver span{display:none}}
 </style>
 </head>
 <body>
-<header id="sup">
+<header id="sup"><a class="volver" href="../docencia.html#recursos" aria-label="Volver a Docencia" title="Volver a Docencia">←<span> Docencia</span></a>
   <h1>Convertidores de un BEV</h1>
   <button id="b-casos">Casos guiados</button><button id="b-guia">Cómo se usa</button>
   <div class="util">
