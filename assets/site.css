@@ -31,7 +31,7 @@ nav a.on{color:var(--volt)}
 .hero .intro p{margin:0;font-size:clamp(15px,1.8vw,17px)}
 .scrollcue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:var(--dim);font:600 11px "Archivo",sans-serif;letter-spacing:.2em;text-transform:uppercase}
 
-.pagehead{padding:150px 0 10px}
+.pagehead{padding:150px 28px 10px}
 .pagehead h1{font-size:clamp(36px,5.5vw,58px)}
 .pagehead p{color:var(--muted);margin-top:12px;font-size:16.5px;max-width:66ch}
 
