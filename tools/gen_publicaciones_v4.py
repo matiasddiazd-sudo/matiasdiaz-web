@@ -44,6 +44,7 @@ FOOT = """
   <span>Listado verificado por el autor · agosto de 2026</span>
 </div></footer>
 <script src="assets/site.js"></script>
+<script src="assets/visitas.js"></script>
 </body>
 </html>
 """

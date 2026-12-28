@@ -30,7 +30,7 @@
 
   // YouTube: click-to-play (no carga iframes hasta el clic)
   document.querySelectorAll('.yt[data-id]').forEach(function(el){
-    var id=el.getAttribute('data-id');
+    var id=el.getAttribute('data-id'),ini=el.getAttribute('data-start');
     var img=document.createElement('img');
     img.loading='lazy';img.alt='';
     img.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
@@ -40,7 +40,7 @@
     el.setAttribute('aria-label','Reproducir video');
     function go(){
       var f=document.createElement('iframe');
-      f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1';
+      f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1'+(ini?'&start='+ini:'');
       f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
       f.allowFullscreen=true;
       el.innerHTML='';el.appendChild(f);
