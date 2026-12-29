@@ -263,12 +263,12 @@ const Topo = (() => {
     CLLC = f("cllc", "CLLC", "CLLC resonante", "cllc", "", 1, "8 transistores", "Agrega un circuito resonante en el secundario para operar de forma similar en ambos sentidos. Se usa cuando se busca V2G."),
     DAB = f("dab", "DAB", "Doble puente activo (DAB)", "dab", "", 1, "8 transistores", "Controla la potencia con el desfase entre los dos puentes. Pierde ZVS a baja carga cuando la tensión de batería se aleja de la relación de vueltas."),
     PSFB = f("psfb", "PSFB", "Puente completo con desfase (PSFB)", "psfb", "", 0, "4 transistores y 4 diodos", "Trabaja a frecuencia fija y regula con el desfase entre ramas. La inductancia de salida reduce el rizado de corriente. Una rama pierde ZVS a baja carga."),
-    VSCR = f("vsc", "VSC-2L", "Rectificador activo VSC-2L", "vscR", "3φ", 1, "6 transistores", "Toma corriente sinusoidal con factor de potencia unitario. Con una red de 380 V, el bus DC debe superar 537 V.");
+    VSCR = f("vsc", "VSC-2L", "Rectificador activo VSC-2L", "vscR", "3φ", 1, "6 transistores", "Toma corriente sinusoidal con factor de potencia unitario. Con una red de 400 V (230 V por fase), el bus DC debe superar 566 V.");
   const B = {
     pfc: { t: "AC-DC del cargador onboard", s: "Corrige el factor de potencia y entrega un bus DC regulado.", o: [
       f("boost", "Elevador PFC", "Puente de diodos y elevador", "boost", "1φ", 0, "1 transistor y 5 diodos", "Es la opción más simple. Dos diodos del puente conducen siempre, y esa pérdida limita el rendimiento."),
       f("doble", "Doble elevador", "Doble elevador sin puente", "doble", "1φ", 0, "2 transistores y 4 diodos", "Elimina el puente de entrada, con un semiconductor menos en el camino de la corriente. Cada semiciclo usa su propio inductor."),
-      f("totem", "Tótem-pole", "Tótem-pole sin puente", "totem", "1φ", 1, "4 transistores", "Una rama conmuta en alta frecuencia y la otra a la frecuencia de la red. En conducción continua necesita SiC o GaN por la recuperación inversa del diodo de silicio."), VSCR] },
+      f("totem", "Totem-pole", "Totem-pole sin puente", "totem", "1φ", 1, "4 transistores", "Una rama conmuta en alta frecuencia y la otra a la frecuencia de la red. En conducción continua necesita SiC o GaN por la recuperación inversa del diodo de silicio."), VSCR] },
     dcdc: { t: "DC-DC del cargador onboard", s: "Aísla la batería de la red y ajusta la tensión de carga.", o: [LLC, CLLC, DAB, PSFB] },
     inv: { t: "Inversor de tracción", s: "Convierte la DC de la batería en la AC trifásica del motor.", o: [
       f("vsc", "VSC-2L", "Inversor VSC-2L", "vscI", "3φ", 1, "6 transistores", "Es la topología más usada en autos. Con batería de 400 V usa dispositivos de 650 o 750 V, y con 800 V, de 1.200 V."),
